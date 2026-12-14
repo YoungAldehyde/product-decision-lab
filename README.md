@@ -1,8 +1,8 @@
-# Product Decision Lab
+# Which practice exercise should a learning app recommend?
 
-**Which practice exercise should a learning app recommend next?** I built two recommendation rules, compared them in a simulated A/B test, and used the results to make a launch decision.
+**Product Decision Lab** is a small A/B test for a fictional learning app. It compares two ways to choose one exercise for a learner with limited time.
 
-This portfolio project uses a fictional learning app and generated data. The numbers below are from the simulation.
+In the simulation, goal-based suggestions raised exercise completion from 36.4% to 45.4%. Support requests stayed at 3.7% in both groups. Scroll down to see a specific recommendation and the evidence for the release decision. Run the example with `python run.py` using only the Python standard library.
 
 ## See the recommendation
 
