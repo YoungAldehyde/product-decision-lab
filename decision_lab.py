@@ -1,4 +1,5 @@
 """Recommendation eligibility, randomized evaluation, and an intake gate."""
+
 from collections import Counter
 from dataclasses import dataclass
 from math import sqrt
@@ -41,7 +42,11 @@ class Request:
     guardrail: str
 
     def missing(self) -> tuple[str, ...]:
-        fields = {"owner": self.owner, "primary metric": self.primary, "guardrail": self.guardrail}
+        fields = {
+            "owner": self.owner,
+            "primary metric": self.primary,
+            "guardrail": self.guardrail,
+        }
         return tuple(name for name, value in fields.items() if not value.strip())
 
 
@@ -60,17 +65,26 @@ class Estimate:
 
 
 def eligible(learner: Learner) -> tuple[Activity, ...]:
-    return tuple(a for a in CATALOG if a.minutes <= learner.minutes
-                 and a.level <= learner.level and a.name not in learner.completed)
+    return tuple(
+        a
+        for a in CATALOG
+        if a.minutes <= learner.minutes
+        and a.level <= learner.level
+        and a.name not in learner.completed
+    )
 
 
 def make_learner(random: Random) -> Learner:
     goal = random.choices(GOALS, weights=(6, 3, 2))[0]
     done = frozenset(a.name for a in CATALOG if random.random() < 0.13)
-    return Learner(goal, random.choice((8, 12, 15, 22, 26)), random.choice((1, 2)), done)
+    return Learner(
+        goal, random.choice((8, 12, 15, 22, 26)), random.choice((1, 2)), done
+    )
 
 
-def simulate(learner: Learner, activity: Activity | None, random: Random) -> tuple[bool, bool]:
+def simulate(
+    learner: Learner, activity: Activity | None, random: Random
+) -> tuple[bool, bool]:
     if activity is None:
         return False, False
     relevant = activity.goal == learner.goal
@@ -82,6 +96,7 @@ def simulate(learner: Learner, activity: Activity | None, random: Random) -> tup
 
 class Ranking:
     """Learn simple baselines from randomized practice logs."""
+
     def __init__(self) -> None:
         self.activity_count = Counter()
         self.activity_completed = Counter()
@@ -97,16 +112,28 @@ class Ranking:
 
     def contextual_value(self, learner: Learner, choice: Activity) -> float:
         key = (learner.goal, choice.name)
-        activity_mean = (self.activity_completed[choice.name] + 1) / (self.activity_count[choice.name] + 2)
+        activity_mean = (self.activity_completed[choice.name] + 1) / (
+            self.activity_count[choice.name] + 2
+        )
         prior_weight = 18
-        return (self.goal_completed[key] + prior_weight * activity_mean) / (self.goal_count[key] + prior_weight)
+        return (self.goal_completed[key] + prior_weight * activity_mean) / (
+            self.goal_count[key] + prior_weight
+        )
 
     def recommend(self, learner: Learner, policy: str) -> Activity | None:
         options = eligible(learner)
         if policy == "popularity":
-            return max(options, key=lambda a: (self.activity_completed[a.name], -a.minutes), default=None)
+            return max(
+                options,
+                key=lambda a: (self.activity_completed[a.name], -a.minutes),
+                default=None,
+            )
         if policy == "contextual":
-            return max(options, key=lambda a: (self.contextual_value(learner, a), -a.minutes), default=None)
+            return max(
+                options,
+                key=lambda a: (self.contextual_value(learner, a), -a.minutes),
+                default=None,
+            )
         raise ValueError("Unknown recommendation policy")
 
 
@@ -123,7 +150,9 @@ def train(seed: int = 712, learners: int = 2800) -> Ranking:
     return ranking
 
 
-def experiment(ranking: Ranking, learners_per_arm: int = 1800, seed: int = 893) -> dict[str, Arm]:
+def experiment(
+    ranking: Ranking, learners_per_arm: int = 1800, seed: int = 893
+) -> dict[str, Arm]:
     if learners_per_arm < 2:
         raise ValueError("Each arm needs at least two learners")
     random = Random(seed)
@@ -133,7 +162,9 @@ def experiment(ranking: Ranking, learners_per_arm: int = 1800, seed: int = 893) 
     totals = {policy: [0, 0, 0] for policy in policies}
     for policy in assignments:
         learner = make_learner(random)
-        completed, support = simulate(learner, ranking.recommend(learner, policy), random)
+        completed, support = simulate(
+            learner, ranking.recommend(learner, policy), random
+        )
         totals[policy][0] += 1
         totals[policy][1] += completed
         totals[policy][2] += support
@@ -143,9 +174,14 @@ def experiment(ranking: Ranking, learners_per_arm: int = 1800, seed: int = 893) 
 def difference(treated: Arm, control: Arm, outcome: str) -> Estimate:
     if outcome not in ("completed", "support"):
         raise ValueError("Unknown outcome")
-    a, b = getattr(treated, outcome) / treated.assigned, getattr(control, outcome) / control.assigned
+    a, b = (
+        getattr(treated, outcome) / treated.assigned,
+        getattr(control, outcome) / control.assigned,
+    )
     effect = a - b
-    margin = 1.96 * sqrt(a * (1 - a) / treated.assigned + b * (1 - b) / control.assigned)
+    margin = 1.96 * sqrt(
+        a * (1 - a) / treated.assigned + b * (1 - b) / control.assigned
+    )
     return Estimate(effect, effect - margin, effect + margin)
 
 

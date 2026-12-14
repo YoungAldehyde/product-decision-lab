@@ -17,13 +17,15 @@ The app first removes exercises they already finished, exercises above their ski
 
 ## Would I release rule B?
 
+![Simulated completion and support rates by recommendation rule](docs/experiment.svg)
+
 | Simulated outcome | A. Popularity | B. Learner's goal |
 | --- | ---: | ---: |
 | Learners randomly assigned | 1,800 | 1,800 |
 | Finished an exercise | 655 (36.4%) | 817 (45.4%) |
 | Asked for support | 67 (3.7%) | 67 (3.7%) |
 
-**Rule B clears both gates in the simulation.** Completion was 9.0 percentage points higher. The 95% confidence interval ran from +5.8 to +12.2 points. Support requests stayed within the limit set before the test.
+**Rule B clears both gates in the simulation.** Completion was 9.0 percentage points higher. The 95% confidence interval ran from +5.8 to +12.2 points. The upper 95% confidence bound for extra support requests was 1.24 percentage points, below the 3-point limit.
 
 The two support counts happen to match for the fixed random seed. The release rule uses the upper confidence bound, so even a tie can block rollout when the sample is small.
 

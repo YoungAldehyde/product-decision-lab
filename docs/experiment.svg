@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 274" role="img" aria-labelledby="title desc"><title id="title">Learning app simulation</title><desc id="desc">Completion was 36.4% and 45.4%. Support requests were 3.7% for both rules.</desc><rect width="820" height="274" fill="#f6f7f9"/><g font-family="Arial, sans-serif" fill="#172e45"><text x="26" y="38" font-size="22" font-weight="bold">Fictional A/B test</text><text x="789" y="37" text-anchor="end" font-size="16">1,800 learners per group</text>
+<text x="26" y="74" font-size="17" font-weight="bold">Completed an exercise</text>
+<text x="26" y="99" font-size="16">Popularity</text><rect x="159" y="85" width="429.4" height="17" rx="2" fill="#57728b"/><text x="600.4" y="99" font-size="16">36.4%</text>
+<text x="26" y="128" font-size="16">Learner goal</text><rect x="159" y="114" width="535.6" height="17" rx="2" fill="#13736b"/><text x="706.6" y="128" font-size="16">45.4%</text>
+<text x="26" y="176" font-size="17" font-weight="bold">Asked for support</text>
+<text x="26" y="201" font-size="16">Popularity</text><rect x="159" y="187" width="43.9" height="17" rx="2" fill="#57728b"/><text x="214.9" y="201" font-size="16">3.7%</text>
+<text x="26" y="230" font-size="16">Learner goal</text><rect x="159" y="216" width="43.9" height="17" rx="2" fill="#13736b"/><text x="214.9" y="230" font-size="16">3.7%</text>
+</g></svg>
