@@ -1,30 +1,39 @@
 # Product Decision Lab
 
-Can personalized practice suggestions help learners finish a useful exercise without creating more support work?
+**Which practice exercise should a learning app recommend next?** I built two recommendation rules, compared them in a simulated A/B test, and used the results to make a launch decision.
 
-This is an independent, fictional case study. The records, product, catalog, assignment, and results are generated locally from a fixed seed. The exercise starts with a request, moves through an eligible recommendation and a randomized rollout, and ends with a written launch decision.
+This portfolio project uses a fictional learning app and generated data. The numbers below are from the simulation.
 
-## Run it
+## See the recommendation
+
+Say a learner has ten minutes and wants to practice diagnosing a problem. The app first removes exercises they already finished, exercises above their skill level, and exercises that take too long. Both rules choose from the same remaining exercises.
+
+| Rule | What the learner sees | Why |
+| --- | --- | --- |
+| A. Popularity | Outline a brief | It has the most completions in the training data among exercises this learner can do. |
+| B. Learner's goal | Check a worksheet | It has a better estimated completion rate for learners with this goal. |
+
+## Would I release rule B?
+
+| Simulated outcome | A. Popularity | B. Learner's goal |
+| --- | ---: | ---: |
+| Learners randomly assigned | 1,800 | 1,800 |
+| Finished an exercise | 655 (36.4%) | 817 (45.4%) |
+| Asked for support | 67 (3.7%) | 67 (3.7%) |
+
+**Decision in the simulation. Roll out rule B.** Completion was 9.0 percentage points higher. The 95% confidence interval ran from +5.8 to +12.2 points. Support requests stayed within the limit set before the test.
+
+I built the eligibility filter and ranking rules, generated separate training and test groups, and turned the decision criteria into runnable checks. The [evaluation notes](docs/evaluation.md) explain how I counted results and when I would hold the rollout.
+
+## Reproduce the example
+
+Use Python 3.10 or newer.
 
 ```sh
 python run.py
 python -m unittest -v
 ```
 
-Python 3.10 or newer is enough. The command prints the recommendation example, assignment counts, absolute completion lift, its confidence interval, the support guardrail, and the resulting decision. A clean run needs no credentials, downloads, or dependency installation.
-
-## What the decision covers
-
-| Step | Implementation |
-| --- | --- |
-| Intake | Record the decision, owner, primary metric, and guardrail before comparing variants. The intake gate holds requests that lack one of these. |
-| Candidate eligibility | Exclude completed activities and activities above the learner's level or available time. Both ranking policies use the same filter. |
-| Ranking | Compare catalog popularity with historical completion rates for the learner's stated goal. Apply shrinkage for sparse goal–activity pairs. |
-| Evaluation | Build rankings with one synthetic learner cohort. Randomly assign a separate cohort to the two policies, and count outcomes for every assignment. |
-| Rollout | Require a positive lower confidence bound for completion lift and an upper confidence bound below the allowed increase in support requests. |
-
-The randomized comparison estimates the effect of assigning a **recommendation policy** under the simulator. It does not identify the causal effect of completing any one exercise. The interval uses a normal approximation for a difference in independent proportions. The demo is designed around a single final evaluation, with no repeated interim testing. Details are in [the evaluation brief](docs/evaluation.md).
-
 ## 한국어 요약
 
-가상의 학습 서비스에서 추천 후보 선정부터 실험 접수·배정·출시 판단까지 연결했습니다. 신규 학습자에게 어떤 연습을 제시할지 두 정책을 비교하고, 완료율이 개선되어도 지원 요청이 기준을 넘으면 출시를 보류합니다. 데이터와 결과는 모두 이 예제를 위해 생성했습니다.
+가상의 학습 앱에서 **인기 있는 연습을 추천할 때**와 **사용자의 목표에 맞는 연습을 추천할 때**를 비교했습니다. 10분 안에 문제 진단을 연습하고 싶은 사용자라면, 한 방식은 인기 과제를 보여주고 다른 방식은 그 목표에 맞는 과제를 골라줍니다. 가상 사용자 3,600명으로 실험한 결과, 목표에 맞춘 추천은 완료율이 36.4%에서 45.4%로 높아졌고 문의율은 두 그룹 모두 3.7%였습니다. 이 예제는 추천을 설계하고, 실험 기준을 정하고, 그 결과로 출시를 판단하는 과정을 보여줍니다.
